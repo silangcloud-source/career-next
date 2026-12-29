@@ -2,19 +2,6 @@
   "checked": "2026-12-29",
   "news": [
     {
-      "id": "upf-2027-intake",
-      "date": "2026-12-29",
-      "tag": "硕士",
-      "title": "UPF-BSM 英语班还没公布 2027 年开课时间",
-      "means": "官网仍显示 2026 年 5 月 18 日开课，学费 15,000 欧元。没收到学校官方邮箱的书面确认之前，不要交钱。",
-      "sources": [
-        {
-          "name": "学校官网",
-          "url": "https://www.bsm.upf.edu/en/master-project-management-culture-change-china"
-        }
-      ]
-    },
-    {
       "id": "tiktok-merchant-2027",
       "date": "2026-12-19",
       "tag": "实习",
@@ -73,19 +60,6 @@
         {
           "name": "新闻局 2022",
           "url": "https://www.gcs.gov.mo/news/detail/zh-hant/N22JZNQGrr"
-        }
-      ]
-    },
-    {
-      "id": "upf-terms-2026",
-      "date": "2026-07-07",
-      "tag": "硕士",
-      "title": "学校新版条款：退学时订位费至少扣一半",
-      "means": "订位费是学费的 25%，约 3,750 欧元。开课三周以前退学扣一半，三周以内全扣；没拿到学位证也一样扣。录取后只有 14 天可以书面反悔。",
-      "sources": [
-        {
-          "name": "学校条款（西班牙文）",
-          "url": "https://www.bsm.upf.edu/documents/20260707-upf-bsm-condiciones-generales-es.pdf"
         }
       ]
     }
