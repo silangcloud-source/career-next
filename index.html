@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>接下来做什么</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#1a1b1e,#ededee);--soft:light-dark(#5b5e66,#a9acb4);--line:light-dark(#e3e4e8,#2d2f34);--now:light-dark(#143d8c,#1b3f86);--link:light-dark(#1a4fb5,#8db4ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+.w{max-width:760px;margin:auto;padding:0 20px}
+header{background:var(--now);color:#fff;padding:52px 0 48px}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.15;margin:0 0 10px}
+header p{margin:0;color:#d5e0f8}
+header h2{font-size:24px;line-height:1.35;margin:36px 0 10px}
+header ul{margin:0;padding-left:1.2em}header li{margin:6px 0}
+main h2{font-size:26px;margin:52px 0 8px}
+.s{display:grid;grid-template-columns:11em 1fr;gap:4px 24px;padding:20px 0;border-top:1px solid var(--line)}
+.s time,.n time,small,footer{color:var(--soft);font-size:15px}
+h3{font-size:19px;line-height:1.4;margin:0 0 4px}
+.s ul{margin:0;padding-left:1.2em}
+.n{padding:20px 0;border-top:1px solid var(--line)}
+.n p{margin:4px 0}
+a{color:var(--link);text-underline-offset:3px}
+.n a{display:inline-block;padding:6px 14px 6px 0;font-size:15px}
+footer{padding:36px 0 56px}
+@media(max-width:600px){.s{grid-template-columns:1fr}header{padding:36px 0}}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>接下来做什么</h1><p id="line">正在读取…</p><h2 id="nowTitle"></h2><ul id="nowDo"></ul></div></header>
+<main class="w">
+<h2>之后</h2><div id="next"></div>
+<h2>最新资讯</h2><div id="news"></div>
+</main>
+<footer class="w"><span id="checked"></span>每周一检查一次，有变化才更新。计划是个人判断，资讯以来源原文为准。</footer>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const el = (tag, text, kids) => { const e = document.createElement(tag); if (text) e.textContent = text; for (const k of kids || []) e.append(k); return e; };
+  const list = a => el('ul', '', a.map(t => el('li', t)));
+  const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const cn = s => { const [y, m, dd] = s.split('-').map(Number); return `${y} 年 ${m} 月 ${dd} 日`; };
+  fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(x => {
+    $('line').textContent = x.line;
+    let i = x.stages.findIndex(s => today <= s.to); if (i < 0) i = x.stages.length - 1;
+    const now = x.stages[i];
+    $('nowTitle').textContent = `${now.when}：${now.title}`;
+    $('nowDo').replaceChildren(...now.do.map(t => el('li', t)));
+    $('next').replaceChildren(...x.stages.slice(i + 1).map(s => { const r = el('section', '', [el('time', s.when), el('div', '', [el('h3', s.title), list(s.do)])]); r.className = 's'; return r; }));
+    $('news').replaceChildren(...[...x.news].sort((a, b) => b.date.localeCompare(a.date)).map(n => {
+      const kids = [el('time', `${cn(n.date)} · ${n.tag}`), el('h3', n.title), el('p', n.means)];
+      if (n.sure) kids.push(el('p', '', [el('small', '注意：' + n.sure)]));
+      for (const s of n.sources) if (/^https:\/\//.test(s.url)) { const a = el('a', s.name); a.href = s.url; a.rel = 'noopener'; kids.push(a); }
+      const r = el('article', '', kids); r.className = 'n'; return r;
+    }));
+    $('checked').textContent = `最近检查：${cn(x.checked)}。`;
+  }).catch(() => { $('line').textContent = '内容没有读取成功，请刷新再试。'; });
+}
+</script>
+</body>
+</html>
