@@ -865,15 +865,19 @@ function renderStrategy() {
   <div class="card" style="margin-top:14px"><h3>为什么这样定</h3><ul class="clean small">${st.why.map(x => `<li>${esc(x.text)}${ev(x.evidence)}</li>`).join('')}</ul></div>
   <p class="tiny" style="margin-top:12px">${esc(st.limits)}</p>`;
 }
-/* 最新资讯：公开网站每周更新的 data.json；其他版本只给出网址 */
+/* 最新资讯：公开网站每 3 天更新的 data.json；其他版本只给出网址 */
 const NEWS = {d: null, err: false};
 function newsBlock() {
   const url = DB.meta.news_url;
-  if (!url) return DB.meta.site ? `<p class="small muted" style="margin-top:14px">最新资讯每周更新在：${ext(DB.meta.site, DB.meta.site)}</p>` : '';
+  if (!url) return DB.meta.site ? `<p class="small muted" style="margin-top:14px">最新资讯每 3 天更新在：${ext(DB.meta.site, DB.meta.site)}</p>` : '';
   if (!NEWS.d) return `<h2 class="strat-h">最新资讯</h2><p class="small muted">${NEWS.err ? '资讯没有读取成功，请刷新再试。' : '正在读取…'}</p>`;
   const items = [...NEWS.d.news].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  return `<h2 class="strat-h">最新资讯</h2><p class="small muted">最近检查：${esc(NEWS.d.checked)}。每周一检查一次，有变化才更新。</p>
-  <div class="card gates">${items.map(n => `<div class="gate"><div class="gate-d">${esc(n.date)}<br><span class="chip">${esc(n.tag)}</span></div><div><h3>${esc(n.title)}</h3><p class="small">${esc(n.means)}</p>${n.sure ? `<p class="small muted">注意：${esc(n.sure)}</p>` : ''}<p class="small">来源：${(n.sources || []).filter(x => /^https:\/\//.test(x.url)).map(x => ext(x.url, x.name)).join('；')}</p></div></div>`).join('')}</div>`;
+  return `<h2 class="strat-h">最新资讯</h2><p class="small muted">最近检查：${esc(NEWS.d.checked)}。每 3 天检查一次市场，有变化才调整。</p>
+  <div class="card gates">${items.map(n => `<div class="gate"><div class="gate-d">${esc(n.date)}<br><span class="chip">${esc(n.tag)}</span></div><div><h3>${esc(n.title)}</h3><p class="small">${esc(n.means)}</p>${n.sure ? `<p class="small muted">注意：${esc(n.sure)}</p>` : ''}<p class="small">来源：${(n.sources || []).filter(x => /^https:\/\//.test(x.url)).map(x => ext(x.url, x.name)).join('；')}</p></div></div>`).join('')}</div>${changesBlock()}`;
+}
+function changesBlock() {
+  const c = Array.isArray(NEWS.d.changes) ? NEWS.d.changes : [];
+  return c.length ? `<div class="card" style="margin-top:14px"><h3>最近因市场变化做的调整</h3><ul class="clean small">${c.map(x => `<li><b>${esc(x.date)}</b>　${esc(x.what)}<br><span class="muted">原因：${esc(x.why)}</span></li>`).join('')}</ul></div>` : '';
 }
 function loadNews() {
   if (!DB.meta.news_url) return;
